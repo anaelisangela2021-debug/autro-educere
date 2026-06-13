@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Painel Comercial</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { 
+            --branco: #ffffff; 
+            --azul-solido-confianca: #002147; 
+            --laranja-autro: #ff4500; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-image: url('fundoo.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            background-color: #061121;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 17, 33, 0.75);
+            z-index: -1;
+        }
+
+        .painel-card { 
+            /* ALTERADO: Fundo preto puro para camuflar perfeitamente o fundo nativo da imagem da logo */
+            background: #000000; 
+            padding: 30px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8); 
+            width: 100%; 
+            max-width: 500px; 
+            box-sizing: border-box; 
+            text-align: center;
+        }
+
+        .logo-box { 
+            margin-top: 10px;
+            margin-bottom: 25px; 
+        }
+        
+        .logo-box img { 
+            max-width: 240px; /* Ajustado para manter o padrão visual ideal */
+            height: auto; 
+            display: block; 
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+
+        h2 { 
+            color: var(--branco); 
+            margin-bottom: 25px; 
+            font-size: 1.4rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+
+        .btn-atendimento { 
+            background: rgba(255, 255, 255, 0.12); 
+            color: white; 
+            border: 1px solid rgba(255, 255, 255, 0.35); 
+            padding: 16px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            width: 100%; 
+            text-transform: uppercase; 
+            font-size: 0.95rem; 
+            margin-bottom: 15px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-atendimento:hover { 
+            background: rgba(255, 255, 255, 0.22); 
+            color: var(--laranja-autro); 
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-sair {
+            background: rgba(255, 0, 0, 0.15);
+            border-color: rgba(255, 0, 0, 0.4);
+            margin-top: 15px;
+            margin-bottom: 0px;
+        }
+        .btn-sair:hover {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff9999;
+            border-color: rgba(255, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+<div class="painel-card">
+    <div class="logo-box">
+        <img src="WhatsApp Image 2026-06-09 at 20.59.43.jpeg" alt="Autro Logo">
+    </div>
+    
+    <h2>Painel de Atendimento</h2>
+    
+    <button class="btn-atendimento" onclick="window.location.href='clientes.html'">
+         Cadastrar e Gerenciar Clientes
+    </button>
+    
+    <button class="btn-atendimento" onclick="window.location.href='agenda.html'">
+         Consultar Clientes
+    </button>
+    
+    <button class="btn-atendimento btn-sair" onclick="window.location.href='index.html'">
+        Sair do Sistema
+    </button>
+</div>
+
+</body>
+</html>

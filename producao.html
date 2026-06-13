@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Produção Industrial</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { 
+            --branco: #ffffff; 
+            --azul-solido-confianca: #002147; 
+            --laranja-autro: #ff4500; 
+            --vermelho: #e60000; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-image: url('fundoo.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0; 
+            position: relative; 
+            background-color: #061121;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 17, 33, 0.82);
+            z-index: -1;
+        }
+        
+        header { 
+            background: #000000; 
+            color: white; 
+            padding: 12px 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 4px solid var(--laranja-autro); 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        
+        .logo-header { 
+            height: 50px; 
+            width: auto; 
+            display: block; 
+        }
+        
+        .nav-fluxo { 
+            background: rgba(0, 0, 0, 0.8); 
+            display: flex; 
+            padding: 5px 10px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+            overflow-x: auto; 
+            gap: 8px; 
+            -webkit-overflow-scrolling: touch; 
+            z-index: 2; 
+            position: relative; 
+        }
+        
+        .aba { 
+            padding: 12px 20px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.8rem; 
+            white-space: nowrap; 
+            color: rgba(255,255,255,0.6); 
+            background: none; 
+            border: none; 
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .aba:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .aba.active { 
+            background: var(--azul-solido-confianca); 
+            color: var(--branco); 
+            border-bottom: 2px solid var(--laranja-autro); 
+        }
+        
+        main { 
+            padding: 20px; 
+            max-width: 1500px; 
+            margin: auto; 
+            position: relative; 
+            z-index: 1; 
+        }
+        
+        .card { 
+            background: #000000; 
+            padding: 25px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            margin-bottom: 20px; 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8); 
+        }
+
+        h4 {
+            color: var(--branco);
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 12px;
+        }
+        
+        .filtro-portfolio-container { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 20px; 
+            flex-wrap: wrap; 
+            background: rgba(0, 0, 0, 0.5); 
+            padding: 12px; 
+            border-radius: 8px; 
+            align-items: center; 
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .btn-filtro-port { 
+            background: rgba(255,255,255,0.08); 
+            color: rgba(255,255,255,0.8); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.8rem; 
+            transition: all 0.3s ease;
+        }
+        
+        .btn-filtro-port:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+        
+        .btn-filtro-port.ativo { 
+            background: var(--azul-solido-confianca); 
+            color: white; 
+            border-color: var(--laranja-autro); 
+        }
+        
+        .table-responsive { 
+            width: 100%; 
+            overflow-x: auto; 
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            min-width: 600px; 
+            color: white;
+        }
+        
+        th { 
+            background: rgba(255, 255, 255, 0.08); 
+            color: white; 
+            padding: 12px; 
+            text-align: left; 
+            font-size: 0.8rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        td { 
+            padding: 12px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+            font-size: 0.9rem; 
+            color: rgba(255,255,255,0.9);
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        
+        .btn-acao { 
+            background: var(--azul-solido-confianca); 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            padding: 8px 16px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            transition: all 0.2s ease;
+        }
+        
+        .btn-acao:hover { 
+            background: var(--laranja-autro);
+            border-color: var(--laranja-autro);
+        }
+        
+        .btn-lixeira { 
+            background: rgba(255, 0, 0, 0.15); 
+            color: white; 
+            border: 1px solid rgba(255, 0, 0, 0.4); 
+            padding: 7px 12px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.75rem; 
+            transition: all 0.2s;
+        }
+        
+        .btn-lixeira:hover {
+            background: red;
+            border-color: red;
+        }
+        
+        .btn-video { 
+            background: #006400; 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            padding: 7px 12px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.75rem; 
+            transition: all 0.2s;
+        }
+        
+        .btn-video:hover {
+            background: #008000;
+        }
+        
+        .secao-aba { display: none; }
+        
+        .badge { 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-weight: bold; 
+            font-size: 0.7rem; 
+            text-transform: uppercase;
+        }
+        
+        .btn-sair-header {
+            color: white; 
+            background: rgba(255,255,255,0.08); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            cursor: pointer; 
+            padding: 8px 16px; 
+            border-radius: 5px; 
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+        .btn-sair-header:hover {
+            background: var(--laranja-autro);
+            border-color: var(--laranja-autro);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="display:flex; align-items:center; gap:15px;">
+        <img src="WhatsApp Image 2026-06-09 at 20.59.43.jpeg" alt="Autro Logo" class="logo-header">
+        <div><small style="color:var(--laranja-autro); font-weight:bold; display:block; margin-top:4px; letter-spacing: 0.5px;">PAINEL DE MONITORAMENTO INDUSTRIAL</small></div>
+    </div>
+    <button onclick="window.location.href='index.html'" class="btn-sair-header">Sair</button>
+</header>
+
+<div class="nav-fluxo">
+    <button class="aba active" onclick="tab('aba-vid', this)"> Agenda</button>
+    <button class="aba" onclick="tab('aba-aguarda', this)"> Pedidos </button>
+    <button class="aba" onclick="tab('aba-fazendo', this)">Produzindo</button>
+    <button class="aba" onclick="tab('aba-fim', this)">Estoque</button>
+    <button class="aba" onclick="tab('aba-env', this)">Enviadas</button>
+</div>
+
+<main>
+    <div class="filtro-portfolio-container">
+        <span style="font-size: 0.85rem; font-weight: bold; color: rgba(255,255,255,0.8); margin-right: 5px;"> Filtrar Catálogo:</span>
+        <button class="btn-filtro-port ativo" onclick="filtrarCatalogo('Todos', this)">Todos os Pedidos</button>
+        <button class="btn-filtro-port" onclick="filtrarCatalogo('Sim', this)">Apenas Catálogo</button>
+        <button class="btn-filtro-port" onclick="filtrarCatalogo('Não', this)">Fora de Catálogo (Especiais)</button>
+    </div>
+
+    <div id="aba-vid" class="secao-aba" style="display:block">
+        <div class="card" style="border-top: 4px solid #008000;">
+            <h4>Fila de Consultorias e Agendamentos</h4>
+            <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Pedido / Módulo</th><th>Tipo</th><th>Ação</th></tr></thead><tbody id="tbody-vid"></tbody></table></div>
+        </div>
+    </div>
+
+    <div id="aba-aguarda" class="secao-aba">
+        <div class="card" style="border-top: 4px solid var(--laranja-autro);">
+            <h4>Pedidos Aguardando Início</h4>
+            <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Peças</th><th>Tipo</th><th>Ação</th></tr></thead><tbody id="tbody-ag"></tbody></table></div>
+        </div>
+    </div>
+
+    <div id="aba-fazendo" class="secao-aba">
+        <div class="card" style="border-top: 4px solid var(--azul-solido-confianca);">
+            <h4>Bancada Ativa: Em Fabricação</h4>
+            <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Pedido</th><th>Tipo</th><th>Ação</th></tr></thead><tbody id="tbody-fz"></tbody></table></div>
+        </div>
+    </div>
+
+    <div id="aba-fim" class="secao-aba">
+        <div class="card" style="border-top: 4px solid #7b1fa2;">
+            <h4>Estoque de Saída (Prontos)</h4>
+            <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Finalizado</th><th>Origem</th><th>Ação</th></tr></thead><tbody id="tbody-fm"></tbody></table></div>
+        </div>
+    </div>
+
+    <div id="aba-env" class="secao-aba">
+        <div class="card" style="border-top: 4px solid rgba(255,255,255,0.4);">
+            <h4>Histórico de Logística e Despacho</h4>
+            <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Conteúdo Enviado</th><th>Origem</th><th>Ação</th></tr></thead><tbody id="tbody-ev"></tbody></table></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let filtroPortfólio = 'Todos';
+
+    // Monitora modificações no localStorage vindas de outras abas ou telas em tempo real
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'autro_pedidos') {
+            render();
+        }
+    });
+
+    function tab(id, el) { 
+        $('.secao-aba').hide(); 
+        $('.aba').removeClass('active'); 
+        $('#' + id).show(); 
+        $(el).addClass('active'); 
+        render(); 
+    }
+
+    function filtrarCatalogo(tipo, botao) {
+        filtroPortfólio = tipo;
+        $('.btn-filtro-port').removeClass('ativo');
+        $(botao).addClass('ativo');
+        render();
+    }
+
+    function render() {
+        const pedidos = JSON.parse(localStorage.getItem('autro_pedidos')) || [];
+        $('tbody').empty();
+
+        pedidos.forEach((it, index) => {
+            // Se o item não tem status definido, força LBC por padrão com segurança
+            if (!it.status) {
+                it.status = 'LBC';
+            }
+
+            // Garante consistência na leitura do nome da peça/módulo selecionado
+            let nomePeca = it.peca || it.pedido || 'Módulo Geral';
+
+            // Filtragem por portfólio (Catálogo / Especial)
+            if (filtroPortfólio !== 'Todos' && it.port !== filtroPortfólio) {
+                return;
+            }
+
+            // Definição visual da tag
+            let badge = it.port === 'Sim' 
+                ? '<span class="badge" style="background:#0d47a1; color:#ffffff">Catálogo</span>' 
+                : '<span class="badge" style="background:#e65100; color:#ffffff">Fora</span>';
+
+            // CORREÇÃO: Trata a renderização do agendamento sem travar o loop dos status
+            if (it.tipo_atendimento && it.tipo_atendimento === "VIDEO") {
+                if($('#tbody-vid').length) {
+                    $('#tbody-vid').append(`<tr><td><b>${it.cli}</b></td><td>${nomePeca}</td><td> Vídeo Chamada</td><td><button class="btn-video" onclick="window.open('https://meet.jit.si/AutroCM')">ABRIR MEETS</button> <button class="btn-lixeira" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#fff;" onclick="upd(${index},{tipo_atendimento:'NENHUM'})">Concluir</button></td></tr>`);
+                }
+            }
+
+            // Mapeamento correto de acordo com o status atual do pedido de produção
+            if (it.status === 'LBC') {
+                $('#tbody-ag').append(`<tr><td><b>${it.cli}</b></td><td>${nomePeca}</td><td>${badge}</td><td><button class="btn-acao" onclick="upd(${index},{status:'Produzindo'})">INICIAR</button></td></tr>`);
+            } else if (it.status === 'Produzindo') {
+                $('#tbody-fz').append(`<tr><td><b>${it.cli}</b></td><td>${nomePeca}</td><td>${badge}</td><td><button class="btn-acao" style="background: var(--laranja-autro); border-color: var(--laranja-autro);" onclick="upd(${index},{status:'Finalizada'})">FINALIZAR</button></td></tr>`);
+            } else if (it.status === 'Finalizada') {
+                $('#tbody-fm').append(`<tr><td><b>${it.cli}</b></td><td>${nomePeca}</td><td>${badge}</td><td><button class="btn-acao" style="background: #7b1fa2; border-color: #7b1fa2;" onclick="upd(${index},{status:'Enviada'})">DESPACHAR</button></td></tr>`);
+            } else if (it.status === 'Enviada') {
+                $('#tbody-ev').append(`<tr><td><b>${it.cli}</b></td><td>${nomePeca}</td><td>${badge}</td><td><button class="btn-lixeira" onclick="apagar(${index})"> APAGAR</button></td></tr>`);
+            }
+        });
+    }
+
+    function apagar(index) {
+        if(confirm("Deseja excluir permanentemente?")) {
+            let pedidos = JSON.parse(localStorage.getItem('autro_pedidos')) || [];
+            pedidos.splice(index, 1);
+            localStorage.setItem('autro_pedidos', JSON.stringify(pedidos));
+            render();
+        }
+    }
+
+    function upd(index, obj) { 
+        let pedidos = JSON.parse(localStorage.getItem('autro_pedidos')) || [];
+        pedidos[index] = { ...pedidos[index], ...obj };
+        localStorage.setItem('autro_pedidos', JSON.stringify(pedidos));
+        render();
+    }
+    
+    $(document).ready(render);
+</script>
+</body>
+</html>

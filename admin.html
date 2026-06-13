@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Administrador Mestre</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { 
+            --branco: #ffffff; 
+            --azul-solido-confianca: #002147; 
+            --azul-painel: #004080;
+            --laranja-autro: #ff4500; 
+            --vermelho: #e60000; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            margin: 0; 
+            background-image: url('fundoo.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh; 
+            position: relative; 
+            background-color: #061121;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 17, 33, 0.82);
+            z-index: -1;
+        }
+        
+        nav { 
+            width: 100%; 
+            background: #000000; /* Alterado para preto puro para ocultar o fundo da logo */
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            border-bottom: 5px solid var(--laranja-autro); 
+            z-index: 2; 
+            border-right: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        
+        .logo-nav { 
+            width: 200px; 
+            max-width: 100%;
+            height: auto; 
+            margin-bottom: 10px; 
+            display: block; 
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .temporizador-box { 
+            background: rgba(255,255,255,0.06); 
+            padding: 15px; 
+            border-radius: 10px; 
+            text-align: center; 
+            margin: 15px 0; 
+            border: 1px solid rgba(255, 69, 0, 0.4); 
+        }
+        
+        #relogio { 
+            font-size: 2rem; 
+            font-weight: bold; 
+            color: var(--branco); 
+            font-family: monospace; 
+            letter-spacing: 1px;
+        }
+        
+        main { 
+            flex-grow: 1; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            position: relative; 
+            z-index: 1; 
+        }
+        
+        .card { 
+            background: #000000; /* Alterado para preto puro acompanhando o padrão */
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-bottom: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8); 
+        }
+        
+        h4 { 
+            color: var(--branco); 
+            margin-top: 0; 
+            border-bottom: 1px solid rgba(255,255,255,0.2); 
+            padding-bottom: 12px; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 1.1rem;
+        }
+        
+        .btn-salvar { 
+            background: var(--azul-solido-confianca); 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            padding: 14px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            width: 100%; 
+            transition: all 0.3s ease;
+        }
+        .btn-salvar:hover {
+            background: var(--azul-painel);
+            border-color: var(--laranja-autro);
+        }
+        
+        .filtro-container { 
+            display: flex; 
+            gap: 8px; 
+            margin-bottom: 20px; 
+            flex-wrap: wrap; 
+        }
+        
+        .btn-filtro { 
+            background: rgba(255, 255, 255, 0.1); 
+            color: rgba(255,255,255,0.8); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            padding: 8px 18px; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.85rem; 
+            transition: all 0.3s ease;
+        }
+        .btn-filtro:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .btn-filtro.ativo { 
+            background: var(--azul-solido-confianca); 
+            color: white; 
+            border-color: var(--laranja-autro);
+        }
+        
+        .table-responsive { 
+            width: 100%; 
+            overflow-x: auto; 
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            min-width: 600px; 
+            color: white;
+        }
+        
+        th { 
+            background: rgba(255, 255, 255, 0.08); 
+            color: white; 
+            padding: 12px; 
+            text-align: left; 
+            font-size: 0.85rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        td { 
+            padding: 12px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+            font-size: 0.9rem; 
+            color: rgba(255,255,255,0.9); 
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        
+        .badge { 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-size: 0.7rem; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+        }
+        .badge-atend { background: #0d47a1; color: #fff; }
+        .badge-prod { background: #e65100; color: #fff; }
+        .badge-admin { background: #880e4f; color: #fff; }
+        .badge-ativo { background: #155724; color: #d4edda; }
+        
+        .btn-sair-config {
+            background: rgba(255, 0, 0, 0.15); 
+            border: 1px solid rgba(255, 0, 0, 0.4); 
+            color: white; 
+            padding: 12px; 
+            cursor: pointer; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            width: 100%;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+        .btn-sair-config:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: rgba(255, 0, 0, 0.6);
+            color: #ff9999;
+        }
+
+        @media (min-width: 768px) {
+            body { flex-direction: row; }
+            nav { width: 280px; height: 100vh; position: fixed; border-right: 5px solid var(--laranja-autro); border-bottom: none; }
+            main { margin-left: 280px; padding: 40px; }
+            .btn-salvar { width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-header" style="text-align: center;">
+            <img src="WhatsApp Image 2026-06-09 at 20.59.43.jpeg" alt="Autro Logo" class="logo-nav">
+            <br>
+            <small style="color:var(--laranja-autro); font-weight:bold; letter-spacing: 1px;">PAINEL DO ADMINISTRADOR</small>
+        </div>
+        <div class="temporizador-box">
+            <small style="color: rgba(255,255,255,0.6); font-weight: bold;">TEMPO REAL</small>
+            <div id="relogio">00:00:00</div>
+        </div>
+        <div style="margin-bottom: 25px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+            <p style="margin:0; font-size: 1.05rem;"><b>Thiago Mestre</b></p>
+            <small style="color: rgba(255,255,255,0.5);">ID: #001 (Root)</small>
+        </div>
+        <button onclick="window.location.href='index.html'" class="btn-sair-config">Sair do Painel</button>
+    </nav>
+
+    <main>
+        <div class="card" style="border-top: 4px solid var(--laranja-autro);">
+            <h4> Chaves de Cadastro do Dia (Sincronizadas com Login)</h4>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-around; text-align:center; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; gap: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                <div><small style="color: rgba(255,255,255,0.6); font-weight: bold;">CHAVE ATENDIMENTO</small><br><b id="key-atend" style="font-size:2.2rem; color:var(--branco)">---</b></div>
+                <div><small style="color: rgba(255,255,255,0.6); font-weight: bold;">CHAVE PRODUÇÃO</small><br><b id="key-prod" style="font-size:2.2rem; color:var(--branco)">---</b></div>
+            </div>
+            <button class="btn-salvar" style="margin-top:20px; background: var(--laranja-autro); border-color: var(--laranja-autro);" onclick="gerarChavesDiarias()">🔄 FORÇAR NOVA CHAVE AGORA</button>
+        </div>
+
+        <div class="card" style="border-top: 4px solid var(--laranja-autro);">
+            <h4>👥 Equipe Registrada no Sistema</h4>
+            <div class="filtro-container">
+                <button class="btn-filtro ativo" onclick="filtrarSetor('Todos', this)">Todos</button>
+                <button class="btn-filtro" onclick="filtrarSetor('Atendimento', this)">Atendimento</button>
+                <button class="btn-filtro" onclick="filtrarSetor('Produção', this)">Produção</button>
+                <button class="btn-filtro" onclick="filtrarSetor('Administrador', this)">Administradores</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome / Usuário</th>
+                            <th>CPF</th>
+                            <th>WhatsApp</th>
+                            <th>Gmail</th>
+                            <th>Setor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-funcionarios"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="border-top: 4px solid var(--laranja-autro);">
+            <h4> Banco de Dados: Pedidos Consolidados</h4>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Pedido</th>
+                            <th>Portfólio</th>
+                            <th>Estoque</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-pedidos"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+<script>
+    let filtroAtual = 'Todos';
+
+    function atualizarRelogio() {
+        const agora = new Date();
+        const horaFormatada = agora.toLocaleTimeString('pt-BR');
+        $('#relogio').text(horaFormatada);
+        if(horaFormatada === "00:00:00") gerarChavesDiarias();
+    }
+
+    function gerarChavesDiarias() {
+        const kAt = "AT-" + Math.floor(1000 + Math.random() * 9000);
+        const kPr = "PR-" + Math.floor(1000 + Math.random() * 9000);
+        $('#key-atend').text(kAt);
+        $('#key-prod').text(kPr);
+        
+        localStorage.setItem('autro_chaves_dia', JSON.stringify({ atendimento: kAt, producao: kPr }));
+    }
+
+    function checarChavesExistentes() {
+        const chaves = JSON.parse(localStorage.getItem('autro_chaves_dia'));
+        if (chaves) {
+            $('#key-atend').text(chaves.atendimento);
+            $('#key-prod').text(chaves.producao);
+        } else {
+            gerarChavesDiarias();
+        }
+    }
+
+    function filtrarSetor(setor, botao) {
+        filtroAtual = setor;
+        $('.btn-filtro').removeClass('active');
+        $(botao).addClass('ativo');
+        carregarFuncionarios();
+    }
+
+    function carregarFuncionarios() {
+        const usuarios = JSON.parse(localStorage.getItem('autro_usuarios')) || [];
+        $('#tabela-funcionarios').empty();
+        
+        let listaCompleta = [
+            { nome: "Thiago Mestre", cpf: "---", telefone: "(44) 99760-0078", email: "thiago.mestre@gmail.com", setor: "Administrador" },
+            ...usuarios
+        ];
+
+        let usuariosFiltrados = filtroAtual === 'Todos' ? listaCompleta : listaCompleta.filter(u => u.setor === filtroAtual);
+        
+        usuariosFiltrados.forEach((user) => {
+            let classeSetor = user.setor === "Produção" ? "badge-prod" : (user.setor === "Administrador" ? "badge-admin" : "badge-atend");
+            $('#tabela-funcionarios').append(`
+                <tr>
+                    <td><b>${user.nome}</b></td>
+                    <td>${user.cpf || '---'}</td>
+                    <td>${user.telefone || '---'}</td>
+                    <td>${user.email || '---'}</td>
+                    <td><span class="badge ${classeSetor}">${user.setor}</span></td>
+                    <td><span class="badge badge-ativo">ATIVO</span></td>
+                </tr>
+            `);
+        });
+    }
+
+    function carregarBancoPedidos() {
+        const pedidos = JSON.parse(localStorage.getItem('autro_pedidos')) || [];
+        $('#tabela-pedidos').empty();
+        if(pedidos.length === 0) {
+            $('#tabela-pedidos').append('<tr><td colspan="4" style="text-align:center; color:rgba(255,255,255,0.4); font-style: italic; padding: 20px;">Nenhum pedido integrado localmente.</td></tr>');
+            return;
+        }
+        pedidos.forEach(p => {
+            const statusPort = p.port === 'Não' ? '<b style="color:var(--vermelho)">FORA</b>' : 'Sim';
+            let estoqueStatus = p.status === 'LBC' ? 'Aguardando Fila' : (p.status === 'Finalizada' ? 'Pronto no Estoque' : p.status);
+            $('#tabela-pedidos').append(`<tr><td>${p.cli}</td><td>${p.peca}</td><td>${statusPort}</td><td>${estoqueStatus}</td></tr>`);
+        });
+    }
+
+    $(document).ready(() => {
+        checarChavesExistentes();
+        carregarFuncionarios();
+        carregarBancoPedidos();
+        setInterval(atualizarRelogio, 1000);
+    });
+</script>
+</body>
+</html>

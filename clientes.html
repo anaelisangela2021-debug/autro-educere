@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Gerenciar Clientes</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <style>
+        :root { 
+            --branco: #ffffff; 
+            --azul-solido-confianca: #002147; 
+            --laranja-autro: #ff4500; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-image: url('fundoo.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            background-color: #061121;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 17, 33, 0.75);
+            z-index: -1;
+        }
+
+        .painel-card-largo { 
+            background: #000000; 
+            padding: 30px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8); 
+            width: 100%; 
+            max-width: 850px;
+            box-sizing: border-box; 
+        }
+
+        .logo-container {
+            display: block;
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .logo-container img {
+            width: 240px; 
+            max-width: 100%;
+            height: auto;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .topo-painel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--branco); margin: 0; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 1px; }
+        h3 { color: var(--branco); font-size: 1.1rem; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 5px; margin-top: 25px; margin-bottom: 15px; }
+
+        .form-cadastro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) { .form-cadastro { grid-template-columns: 1fr; } }
+
+        label { display: block; font-weight: bold; font-size: 0.85rem; color: var(--branco); margin-bottom: 5px; }
+        input, select { width: 100%; padding: 11px; margin-bottom: 5px; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; box-sizing: border-box; font-size: 0.9rem; background: rgba(255, 255, 255, 0.95); color: #333; }
+
+        .abas-documento {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--azul-solido-confianca);
+            border-color: var(--laranja-autro);
+            color: white;
+        }
+
+        .caixa-pergunta {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .caixa-pergunta:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .caixa-pergunta input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin: 0;
+        }
+        .caixa-pergunta label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--branco);
+            user-select: none;
+            flex: 1;
+        }
+
+        #bloco-cnpj, #bloco-estado-estrangeiro, #bloco-modulo-outros, #secao-agendamento { display: none; }
+
+        .btn-entrar { 
+            background: var(--laranja-autro); 
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            font-size: 0.9rem; 
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            margin-top: 25px;
+        }
+        .btn-entrar:hover { 
+            background: #e03d00;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+        }
+
+        .btn-voltar {
+            background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; transition: all 0.3s ease;
+        }
+        .btn-voltar:hover { background: rgba(255, 255, 255, 0.15); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="painel-card-largo">
+    <div class="logo-container">
+        <img src="WhatsApp Image 2026-06-09 at 20.59.43.jpeg" alt="Autro Logo">
+    </div>
+
+    <div class="topo-painel">
+        <h2>Cadastro e Gestão de Clientes</h2>
+        <button class="btn-voltar" onclick="window.location.href='atendimento.html'">⬅ Voltar</button>
+    </div>
+
+    <form id="form-cliente" onsubmit="registrarCliente(event)">
+        
+        <h3>Dados Básicos</h3>
+        <div class="form-cadastro">
+            <div>
+                <label>Nome Completo / Razão Social:</label>
+                <input type="text" id="c_nome" required placeholder="Ex: Carlos Andrade">
+            </div>
+            <div>
+                <label>Telefone / WhatsApp:</label>
+                <input type="text" id="c_tel" class="phone" required placeholder="(44) 9 9999-9999">
+            </div>
+            <div style="grid-column: span 2;">
+                <label>E-mail:</label>
+                <input type="email" id="c_email" required placeholder="exemplo@email.com">
+            </div>
+        </div>
+
+        <h3>Documentação (Selecione uma opção)</h3>
+        <div class="abas-documento">
+            <button type="button" id="btn-tab-cpf" class="tab-btn active" onclick="alternarDocumento('cpf')">Pessoa Física (CPF)</button>
+            <button type="button" id="btn-tab-cnpj" class="tab-btn" onclick="alternarDocumento('cnpj')">Pessoa Jurídica (CNPJ)</button>
+        </div>
+
+        <div class="form-cadastro">
+            <div id="bloco-cpf">
+                <label>CPF:</label>
+                <input type="text" id="c_cpf" class="cpf" placeholder="000.000.000-00">
+            </div>
+            <div id="bloco-cnpj">
+                <label>CNPJ:</label>
+                <input type="text" id="c_cnpj" class="cnpj" placeholder="00.000.000/0001-00">
+            </div>
+        </div>
+
+        <h3>Localização e Endereço</h3>
+        <div class="form-cadastro">
+            <div>
+                <label>CEP:</label>
+                <input type="text" id="c_cep" class="cep" required placeholder="00000-000" onblur="buscarCEP()">
+            </div>
+            <div>
+                <label>Estado (UF):</label>
+                <select id="c_estado" required onchange="verificarEstadoEstrangeiro()">
+                    <option value="">Selecione...</option>
+                    <option value="AC">Acre</option>
+                    <option value="AL">Alagoas</option>
+                    <option value="AP">Amapá</option>
+                    <option value="AM">Amazonas</option>
+                    <option value="BA">Bahia</option>
+                    <option value="CE">Ceará</option>
+                    <option value="DF">Distrito Federal</option>
+                    <option value="ES">Espírito Santo</option>
+                    <option value="GO">Goiás</option>
+                    <option value="MA">Maranhão</option>
+                    <option value="MT">Mato Grosso</option>
+                    <option value="MS">Mato Grosso do Sul</option>
+                    <option value="MG">Minas Gerais</option>
+                    <option value="PA">Pará</option>
+                    <option value="PB">Paraíba</option>
+                    <option value="PR">Paraná</option>
+                    <option value="PE">Pernambuco</option>
+                    <option value="PI">Piauí</option>
+                    <option value="RJ">Rio de Janeiro</option>
+                    <option value="RN">Rio Grande do Norte</option>
+                    <option value="RS">Rio Grande do Sul</option>
+                    <option value="RO">Rondônia</option>
+                    <option value="RR">Roraima</option>
+                    <option value="SC">Santa Catarina</option>
+                    <option value="SP">São Paulo</option>
+                    <option value="SE">Sergipe</option>
+                    <option value="TO">Tocantins</option>
+                    <option value="EX">Outro (Internacional)</option>
+                </select>
+            </div>
+            <div id="bloco-estado-estrangeiro">
+                <label>Digite o Estado / Região Internacional:</label>
+                <input type="text" id="c_estado_ext" placeholder="Ex: Flórida / EUA">
+            </div>
+            <div>
+                <label>Cidade:</label>
+                <input type="text" id="c_cidade" required placeholder="Ex: Campo Mourão">
+            </div>
+            <div>
+                <label>Bairro:</label>
+                <input type="text" id="c_bairro" required placeholder="Ex: Centro">
+            </div>
+            <div style="grid-column: span 2;">
+                <label>Logradouro (Rua / Avenida):</label>
+                <input type="text" id="c_rua" required placeholder="Ex: Avenida Capitão Índio Bandeira">
+            </div>
+            <div style="grid-column: span 2;">
+                <label>Número / Complemento:</label>
+                <input type="text" id="c_numero" required placeholder="Ex: 1234 - Bloco B">
+            </div>
+        </div>
+
+        <h3>Especificação de Produto (Opcional)</h3>
+        <div class="form-cadastro">
+            <div>
+                <label>Selecione o Módulo (Deixe em branco se for apenas agendamento):</label>
+                <select id="c_modulo" onchange="verificarModuloOutros()">
+                    <option value="">Selecione se houver intenção de compra...</option>
+                    <option value="Módulo de Segurança Alarme">Módulo de Segurança Alarme</option>
+                    <option value="Módulo Câmeras CFTV">Módulo Câmeras CFTV</option>
+                    <option value="Módulo Controle de Acesso Biométrico">Módulo Controle de Acesso Biométrico</option>
+                    <option value="Módulo Automação Residencial">Módulo Automação Residencial</option>
+                    <option value="OUTRO">Outro (Fora do Catálogo)</option>
+                </select>
+            </div>
+            <div id="bloco-modulo-outros">
+                <label>Descreva o Módulo desejado:</label>
+                <input type="text" id="c_modulo_outros" placeholder="Digite o nome do módulo personalizado">
+            </div>
+        </div>
+
+        <div class="caixa-pergunta" id="wrapper-checkbox">
+            <input type="checkbox" id="c_quer_conversar">
+            <label for="c_quer_conversar">Agendar Ligação ou visita</label>
+        </div>
+
+        <div id="secao-agendamento">
+            <h3>Agendamento de Atendimento</h3>
+            <div class="form-cadastro">
+                <div>
+                    <label>Tipo de Conversa:</label>
+                    <select id="c_tipo_conversa">
+                        <option value="Ligação"> Fazer uma Ligação</option>
+                        <option value="Presencial"> Conversa Presencial</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Data Agendada:</label>
+                    <input type="date" id="c_data_conversa">
+                </div>
+                <div style="grid-column: span 2;">
+                    <label>Horário Marcado:</label>
+                    <input type="time" id="c_hora_conversa">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-entrar" style="width: 100%;">Salvar e Ativar Cliente</button>
+    </form>
+</div>
+
+<script>
+    let tipoDocumentoAtual = 'cpf';
+
+    $(document).ready(() => {
+        $('.cpf').mask('000.000.000-00');
+        $('.cnpj').mask('00.000.000/0001-00');
+        $('.phone').mask('(00) 0 0000-0000');
+        $('.cep').mask('00000-000');
+
+        $('#c_quer_conversar').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#secao-agendamento').slideDown(300);
+                $('#c_tipo_conversa, #c_data_conversa, #c_hora_conversa').attr('required', true);
+            } else {
+                $('#secao-agendamento').slideUp(300);
+                $('#c_tipo_conversa, #c_data_conversa, #c_hora_conversa').removeAttr('required').val('');
+            }
+        });
+    });
+
+    function buscarCEP() {
+        let cep = $('#c_cep').val().replace(/\D/g, '');
+        if (cep !== "") {
+            let validacep = /^[0-9]{8}$/;
+            if(validacep.test(cep)) {
+                $('#c_rua').val("Buscando...");
+                $('#c_bairro').val("Buscando...");
+                $('#c_cidade').val("Buscando...");
+                $('#c_estado').val("");
+
+                $.getJSON("https://viacep.com.br/ws/"+ cep +"/json/?callback=?", function(dados) {
+                    if (!("erro" in dados)) {
+                        $('#c_rua').val(dados.logradouro);
+                        $('#c_bairro').val(dados.bairro);
+                        $('#c_cidade').val(dados.localidade);
+                        $('#c_estado').val(dados.uf);
+                        $('#c_numero').focus();
+                    } else {
+                        limparCamposEndereco();
+                        alert("CEP não encontrado. Por favor, digite manualmente.");
+                    }
+                });
+            } else {
+                alert("Formato de CEP inválido.");
+                limparCamposEndereco();
+            }
+        }
+    }
+
+    function limparCamposEndereco() {
+        $('#c_rua').val("");
+        $('#c_bairro').val("");
+        $('#c_cidade').val("");
+        $('#c_estado').val("");
+    }
+
+    function alternarDocumento(tipo) {
+        tipoDocumentoAtual = tipo;
+        $('.tab-btn').removeClass('active');
+        
+        if (tipo === 'cpf') {
+            $('#btn-tab-cpf').addClass('active');
+            $('#bloco-cpf').show();
+            $('#bloco-cnpj').hide();
+            $('#c_cnpj').val('');
+        } else {
+            $('#btn-tab-cnpj').addClass('active');
+            $('#bloco-cnpj').show();
+            $('#bloco-cpf').hide();
+            $('#c_cpf').val('');
+        }
+    }
+
+    function verificarEstadoEstrangeiro() {
+        if ($('#c_estado').val() === 'EX') {
+            $('#bloco-estado-estrangeiro').show();
+            $('#c_estado_ext').attr('required', true);
+        } else {
+            $('#bloco-estado-estrangeiro').hide();
+            $('#c_estado_ext').removeAttr('required').val('');
+        }
+    }
+
+    function verificarModuloOutros() {
+        if ($('#c_modulo').val() === 'OUTRO') {
+            $('#bloco-modulo-outros').show();
+            $('#c_modulo_outros').attr('required', true);
+        } else {
+            $('#bloco-modulo-outros').hide();
+            $('#c_modulo_outros').removeAttr('required').val('');
+        }
+    }
+
+    function registrarCliente(e) {
+        e.preventDefault();
+        
+        let docValor = '';
+        if (tipoDocumentoAtual === 'cpf') {
+            docValor = $('#c_cpf').val().trim();
+            if (!docValor) { alert('Por favor, digite o CPF do cliente.'); return; }
+        } else {
+            docValor = $('#c_cnpj').val().trim();
+            if (!docValor) { alert('Por favor, digite o CNPJ do cliente.'); return; }
+        }
+
+        let estadoFinal = $('#c_estado').val();
+        if (estadoFinal === 'EX') { estadoFinal = $('#c_estado_ext').val().trim(); }
+
+        let moduloFinal = $('#c_modulo').val() || '';
+        if (moduloFinal === 'OUTRO') { moduloFinal = $('#c_modulo_outros').val().trim(); }
+
+        let querConversa = $('#c_quer_conversar').is(':checked');
+        let tipoC = querConversa ? $('#c_tipo_conversa').val() : 'Não Agendado';
+        let dataC = querConversa ? $('#c_data_conversa').val().split('-').reverse().join('/') : '-';
+        let horaC = querConversa ? $('#c_hora_conversa').val() : '-';
+
+        const nomeCliente = $('#c_nome').val().trim();
+
+        // Salva na lista comercial geral
+        const novoCliente = {
+            nome: nomeCliente,
+            documento: docValor,
+            telefone: $('#c_tel').val(),
+            email: $('#c_email').val().trim(),
+            cep: $('#c_cep').val().trim(),
+            estado: estadoFinal,
+            cidade: $('#c_cidade').val().trim(),
+            bairro: $('#c_bairro').val().trim(),
+            rua: $('#c_rua').val().trim(),
+            numero: $('#c_numero').val().trim(),
+            modulo: moduloFinal,
+            tipoConversa: tipoC,
+            dataConversa: dataC,
+            horaConversa: horaC
+        };
+
+        let clientesExistentes = JSON.parse(localStorage.getItem('autro_clientes')) || [];
+        clientesExistentes.push(novoCliente);
+        localStorage.setItem('autro_clientes', JSON.stringify(clientesExistentes));
+        
+        // ENVIO DE SOLICITAÇÃO DE AGENDAMENTO OU DE PRODUÇÃO INDUSTRIAL
+        let pedidosExistentes = JSON.parse(localStorage.getItem('autro_pedidos')) || [];
+        
+        if (moduloFinal !== "") {
+            // Se tem módulo selecionado, vai para a Fila LBC Industrial
+            let eDoCatalogo = ($('#c_modulo').val() === 'OUTRO') ? "Não" : "Sim";
+            
+            const novoPedidoProducao = {
+                cli: nomeCliente,
+                peca: moduloFinal,
+                port: eDoCatalogo,
+                status: 'LBC', // Fila LBC ativa
+                tipo_atendimento: querConversa ? 'VIDEO' : 'NENHUM',
+                detalhes_agenda: querConversa ? `${tipoC} - ${dataC} às ${horaC}` : ''
+            };
+            pedidosExistentes.push(novoPedidoProducao);
+        } else if (querConversa) {
+            // Se NÃO tem módulo, mas tem agendamento: vai EXCLUSIVAMENTE para a Agenda
+            const novoAgendamentoExclusivo = {
+                cli: nomeCliente,
+                peca: 'Apenas Reunião Comercial',
+                port: 'Sim',
+                status: 'SOMANTE_AGENDA', // Status modificado para não cair na Fila LBC
+                tipo_atendimento: 'VIDEO',
+                detalhes_agenda: `${tipoC} - ${dataC} às ${horaC}`
+            };
+            pedidosExistentes.push(novoAgendamentoExclusivo);
+        }
+        
+        localStorage.setItem('autro_pedidos', JSON.stringify(pedidosExistentes));
+        alert("CADASTRO/AGENDAMENTO REALIZADO COM SUCESSO!");
+        
+        $('#form-cliente')[0].reset();
+        $('#bloco-estado-estrangeiro').hide();
+        $('#bloco-modulo-outros').hide();
+        $('#secao-agendamento').hide();
+        alternarDocumento('cpf');
+    }
+</script>
+</body>
+</html>

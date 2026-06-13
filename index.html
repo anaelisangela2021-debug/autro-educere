@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Login</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { 
+            --branco: #ffffff; 
+            --azul-solido-confianca: #002147; 
+            --laranja-autro: #ff4500; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-image: url('fundoo.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 15px; 
+            box-sizing: border-box; 
+            background-color: #061121;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 17, 33, 0.75);
+            z-index: -1;
+        }
+
+        .painel-card { 
+            background: #000000; 
+            padding: 30px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8); 
+            width: 100%; 
+            max-width: 400px; 
+            box-sizing: border-box; 
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-box { 
+            margin-top: 10px;
+            margin-bottom: 25px; 
+        }
+        
+        .logo-box img { 
+            max-width: 240px; 
+            height: auto; 
+            display: block; 
+            margin-left: auto; 
+            margin-right: auto; 
+            border-radius: 4px;
+        }
+
+        h2 {
+            color: var(--branco);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitulo {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+        }
+
+        .grupo-input {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: var(--branco);
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.95);
+            color: #222;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--laranja-autro);
+            box-shadow: 0 0 8px rgba(255, 69, 0, 0.4);
+        }
+
+        .btn-entrar { 
+            background: var(--azul-solido-confianca); 
+            color: white; 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            padding: 14px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            width: 100%; 
+            text-transform: uppercase; 
+            font-size: 0.85rem; 
+            margin-top: 15px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
+            transition: all 0.3s ease;
+        }
+        
+        .btn-entrar:hover { 
+            background: var(--laranja-autro); 
+            border-color: var(--laranja-autro);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+        }
+
+        .divisor {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+
+        .divisor::before, .divisor::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 0 10px;
+        }
+
+        .btn-google {
+            background: #ffffff;
+            color: #333333;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-google:hover {
+            background: #f1f1f1;
+        }
+
+        .btn-google img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .alternar-link {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+            margin-top: 25px;
+            display: block;
+            text-decoration: none;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .alternar-link strong {
+            color: var(--laranja-autro);
+        }
+
+        .alternar-link:hover {
+            color: #ffffff;
+        }
+
+        #bloco-cadastro {
+            display: none;
+        }
+
+        /* --- MODAL DE SELEÇÃO DE CONTAS GOOGLE --- */
+        .modal-google-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-google-box {
+            background: #ffffff;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 380px;
+            padding: 24px;
+            box-sizing: border-box;
+            text-align: left;
+            font-family: Roboto, Arial, sans-serif;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-google-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-google-header img {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 10px;
+        }
+
+        .modal-google-header h4 {
+            margin: 0;
+            color: #202124;
+            font-size: 1.3rem;
+            font-weight: 400;
+        }
+
+        .modal-google-header p {
+            margin: 5px 0 0 0;
+            color: #5f6368;
+            font-size: 0.85rem;
+        }
+
+        /* CAIXA DA CHAVE DENTRO DO MODAL */
+        .modal-google-chave-box {
+            display: none; /* Controlado dinamicamente via JS */
+            background: #f8f9fa;
+            border: 1px solid #ff4500;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        
+        .modal-google-chave-box label {
+            color: #333333 !important;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+        
+        .modal-google-chave-box input {
+            border: 1px solid #cccccc;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+        }
+
+        .lista-contas-google {
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid #e8eaed;
+            border-bottom: 1px solid #e8eaed;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .item-conta-google {
+            display: flex;
+            align-items: center;
+            padding: 12px 4px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f4;
+            transition: background 0.15s;
+        }
+
+        .item-conta-google:last-child {
+            border-bottom: none;
+        }
+
+        .item-conta-google:hover {
+            background: #f8f9fa;
+        }
+
+        .avatar-google {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #002147;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-right: 12px;
+        }
+
+        .avatar-google.cor-b { background: #ff4500; }
+        .avatar-google.cor-c { background: #7b1fa2; }
+
+        .info-conta-google {
+            flex: 1;
+        }
+
+        .info-conta-google .nome {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #3c4043;
+            margin: 0;
+        }
+
+        .info-conta-google .email {
+            font-size: 0.8rem;
+            color: #5f6368;
+            margin: 2px 0 0 0;
+        }
+
+        .btn-cancelar-google {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: none;
+            border: none;
+            color: #1a73e8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 12px 0 0 0;
+            cursor: pointer;
+        }
+        
+        .btn-cancelar-google:hover {
+            color: #1557b0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="painel-card">
+    <div class="logo-box">
+        <img src="WhatsApp Image 2026-06-09 at 20.59.43.jpeg" alt="Autro Logo">
+    </div>
+    
+    <div id="bloco-login">
+        <h2>Acessar Sistema</h2>
+        <div class="subtitulo">Insira suas credenciais comerciais</div>
+        
+        <form id="form-login" onsubmit="executarLogin(event)">
+            <div class="grupo-input">
+                <label for="usuario">Usuário / E-mail:</label>
+                <input type="text" id="usuario" required placeholder="Ex: comercial@autro.com">
+            </div>
+
+            <div class="grupo-input">
+                <label for="senha">Senha de Acesso:</label>
+                <input type="password" id="senha" required placeholder="••••••••">
+            </div>
+            
+            <button type="submit" class="btn-entrar">Entrar no Painel</button>
+        </form>
+
+        <div class="divisor">ou</div>
+
+        <button class="btn-google" onclick="abrirSeletorContas('login')">
+            <img src="google-logo-vector-format-white-background-illustration-407571048.webp" alt="Google Logo">
+            Entrar com o Google
+        </button>
+
+        <a class="alternar-link" onclick="alternarTelas('cadastro')">Não tem uma conta? <strong>Criar Conta</strong></a>
+    </div>
+
+    <div id="bloco-cadastro">
+        <h2>Criar Nova Conta</h2>
+        <div class="subtitulo">Cadastre suas credenciais de acesso</div>
+        
+        <form id="form-cadastro" onsubmit="executarCadastro(event)">
+            <div class="grupo-input">
+                <label for="cad-nome">Nome Completo:</label>
+                <input type="text" id="cad-nome" required placeholder="Ex: João Silva">
+            </div>
+
+            <div class="grupo-input">
+                <label for="cad-email">E-mail Comercial:</label>
+                <input type="email" id="cad-email" required placeholder="Ex: joao@autro.com">
+            </div>
+
+            <div class="grupo-input">
+                <label for="cad-senha">Definir Senha:</label>
+                <input type="password" id="cad-senha" required placeholder="Mínimo 6 caracteres">
+            </div>
+
+            <div class="grupo-input">
+                <label for="cad-chave" style="color: #ff4500 !important; font-weight: bold;">Chave de Acesso Admin:</label>
+                <input type="text" id="cad-chave" required placeholder="Digite a chave criada pelo Admin" style="border: 2px solid #ff4500 !important; background-color: #ffffff !important;">
+            </div>
+            
+            <button type="submit" class="btn-entrar" style="background: var(--laranja-autro); border: none;">Concluir Cadastro</button>
+        </form>
+
+        <div class="divisor">ou</div>
+
+        <button class="btn-google" onclick="abrirSeletorContas('cadastro')">
+            <img src="google-logo-vector-format-white-background-illustration-407571048.webp" alt="Google Logo">
+            Cadastrar com o Google
+        </button>
+
+        <a class="alternar-link" onclick="alternarTelas('login')">Já possui uma conta? <strong>Fazer Login</strong></a>
+    </div>
+</div>
+
+<div class="modal-google-overlay" id="modal-google">
+    <div class="modal-google-box">
+        <div class="modal-google-header">
+            <img src="google-logo-vector-format-white-background-illustration-407571048.webp" alt="Google">
+            <h4 id="google-modal-titulo">Fazer login com o Google</h4>
+            <p>para prosseguir para o Autro Painel</p>
+        </div>
+
+        <div class="modal-google-chave-box" id="caixa-chave-modal">
+            <label for="google-chave-acesso"><strong> Chave de Acesso Obrigatória (Novo Cadastro):</strong></label>
+            <input type="text" id="google-chave-acesso" placeholder="Insira a chave ativa do Admin">
+        </div>
+
+        <div class="lista-contas-google">
+            <div class="item-conta-google" onclick="selecionarContaGoogle('adm@autro.com')">
+                <div class="avatar-google" style="background: #be1111;">AD</div>
+                <div class="info-conta-google">
+                    <p class="nome">Autro Administrative</p>
+                    <p class="email">adm@autro.com</p>
+                </div>
+            </div>
+
+            <div class="item-conta-google" onclick="selecionarContaGoogle('comercial@autro.com')">
+                <div class="avatar-google" style="background: #002147;">CM</div>
+                <div class="info-conta-google">
+                    <p class="nome">Autro Comercial</p>
+                    <p class="email">comercial@autro.com</p>
+                </div>
+            </div>
+
+            <div class="item-conta-google" onclick="selecionarContaGoogle('suporte@autro.com')">
+                <div class="avatar-google cor-b">PR</div>
+                <div class="info-conta-google">
+                    <p class="nome">Autro Produção</p>
+                    <p class="email">suporte@autro.com</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-cancelar-google" onclick="fecharSeletorContas()">Cancelar</button>
+    </div>
+</div>
+
+<script>
+    // Armazena temporariamente o modo que abriu o Google (login ou cadastro)
+    let modoGoogleAtual = 'login';
+
+    if (!localStorage.getItem('autro_chaves_admin')) {
+        const chavesIniciais = ["AUTRO123", "ADMIN2026", "PARCEIRO2026"];
+        localStorage.setItem('autro_chaves_admin', JSON.stringify(chavesIniciais));
+    }
+
+    function alternarTelas(tela) {
+        if (tela === 'cadastro') {
+            $('#bloco-login').hide();
+            $('#bloco-cadastro').show();
+        } else {
+            $('#bloco-cadastro').hide();
+            $('#bloco-login').show();
+        }
+    }
+
+    function executarLogin(e) {
+        e.preventDefault();
+        window.location.href = 'atendimento.html';
+    }
+
+    function verificarChaveAdmin(chaveDigitada) {
+        let chavesValidas = JSON.parse(localStorage.getItem('autro_chaves_admin')) || [];
+        return chavesValidas.includes(chaveDigitada);
+    }
+
+    function executarCadastro(e) {
+        e.preventDefault();
+        const chaveDigitada = $('#cad-chave').val().trim();
+
+        if (!verificarChaveAdmin(chaveDigitada)) {
+            alert(' CHAVE DE ACESSO INVÁLIDA!\nSolicite uma chave válida ao Administrador.');
+            $('#cad-chave').focus().select();
+            return;
+        }
+
+        alert(' Conta criada com sucesso via formulário!');
+        window.location.href = 'atendimento.html';
+    }
+
+    // MODIFICADO: Agora recebe a origem ('login' ou 'cadastro')
+    function abrirSeletorContas(origem) {
+        modoGoogleAtual = origem;
+        $('#google-chave-acesso').val(''); // Limpa o campo da chave
+
+        if (origem === 'cadastro') {
+            // Se veio da tela de criar conta, MOSTRA o campo da chave e altera o título
+            $('#google-modal-titulo').text('Criar conta com o Google');
+            $('#caixa-chave-modal').show();
+        } else {
+            // Se veio da tela de login, ESCONDE o campo da chave
+            $('#google-modal-titulo').text('Fazer login com o Google');
+            $('#caixa-chave-modal').hide();
+        }
+
+        $('#modal-google').css('display', 'flex').hide().fadeIn(200);
+    }
+
+    function fecharSeletorContas() {
+        $('#modal-google').fadeOut(200);
+    }
+
+    function selecionarContaGoogle(emailSelecionado) {
+        // Se a origem do clique foi "Criar Conta" (cadastro), EXIGE e VALIDA a chave
+        if (modoGoogleAtual === 'cadastro') {
+            const chaveInformada = $('#google-chave-acesso').val().trim();
+
+            if (chaveInformada === "") {
+                alert(" CHAVE DE ACESSO OBRIGATÓRIA: Para cadastrar uma nova conta Google, digite a Chave de Acesso Admin!");
+                $('#google-chave-acesso').focus();
+                return;
+            }
+
+            if (!verificarChaveAdmin(chaveInformada)) {
+                alert("❌ CHAVE DE ACESSO INCORRETA!\nNão foi possível concluir o cadastro da conta Google.");
+                $('#google-chave-acesso').focus().select();
+                return;
+            }
+            
+            alert(" Nova conta Google autorizada e cadastrada com sucesso!");
+        } else {
+            // Se a origem foi a tela de login normal, passa direto sem pedir nada
+            alert(" Login Google efetuado com sucesso!");
+        }
+
+        fecharSeletorContas();
+
+        // Redirecionamento baseado na conta selecionada
+        if (emailSelecionado === 'adm@autro.com') {
+            window.location.href = 'admin.html';
+        } else if (emailSelecionado === 'comercial@autro.com') {
+            window.location.href = 'atendimento.html';
+        } else if (emailSelecionado === 'suporte@autro.com') {
+            window.location.href = 'producao.html';
+        } else {
+            window.location.href = 'atendimento.html';
+        }
+    }
+</script>
+
+</body>
+</html>

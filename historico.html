@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Histórico de Atendimentos</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { --branco: #ffffff; --azul: #004080; --laranja-autro: #ff4500; }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-image: url('WhatsApp Image 2026-06-09 at 13.19.24.jpeg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            background-color: #061121;
+        }
+
+        .painel-card-largo { 
+            background: rgba(0, 40, 90, 0.55); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.25); 
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); 
+            width: 100%; 
+            max-width: 800px;
+            box-sizing: border-box; 
+        }
+
+        .topo-painel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--branco); margin: 0; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Painel de Métricas Rápidas */
+        .cards-resumo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .card-mini {
+            background: rgba(0,0,0,0.25);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card-mini h3 { margin: 0; color: rgba(255,255,255,0.7); font-size: 0.85rem; text-transform: uppercase; }
+        .card-mini p { margin: 5px 0 0 0; color: var(--laranja-autro); font-size: 1.8rem; font-weight: bold; }
+
+        .tabela-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; color: var(--branco); font-size: 0.9rem; text-align: left; }
+        th { background: rgba(0, 0, 0, 0.3); padding: 12px; border-bottom: 2px solid rgba(255,255,255,0.2); }
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); }
+
+        .btn-voltar {
+            background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; transition: all 0.3s ease;
+        }
+        .btn-voltar:hover { background: rgba(255, 255, 255, 0.15); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="painel-card-largo">
+    <div class="topo-painel">
+        <h2>📋 Histórico de Atendimentos</h2>
+        <button class="btn-voltar" onclick="window.location.href='atendimento.html'">⬅ Voltar ao Painel</button>
+    </div>
+
+    <!-- Indicadores de Performance em Tempo Real -->
+    <div class="cards-resumo">
+        <div class="card-mini">
+            <h3>Clientes na Base</h3>
+            <p id="total-clientes">0</p>
+        </div>
+        <div class="card-mini">
+            <h3>Registros Recentes</h3>
+            <p id="total-registros">0</p>
+        </div>
+    </div>
+
+    <h2>Linha do Tempo de Entradas</h2>
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data de Cadastro</th>
+                    <th>Nome do Cliente</th>
+                    <th>Origem / Canal</th>
+                    <th>Status de Triagem</th>
+                </tr>
+            </thead>
+            <tbody id="linhas-historico">
+                <!-- Inserido via JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(document).ready(() => {
+        gerarHistorico();
+    });
+
+    function gerarHistorico() {
+        const clientes = JSON.parse(localStorage.getItem('autro_clientes')) || [];
+        const tabela = $('#linhas-historico');
+        tabela.empty();
+
+        // Atualiza os contadores superiores
+        $('#total-clientes').text(clientes.length);
+        $('#total-registros').text(clientes.length);
+
+        if(clientes.length === 0) {
+            tabela.append('<tr><td colspan="4" style="text-align:center; color:rgba(255,255,255,0.5);">Nenhuma atividade registrada no histórico.</td></tr>');
+            return;
+        }
+
+        // Exibe os clientes como histórico de interações comerciais
+        clientes.forEach(c => {
+            tabela.append(`
+                <tr>
+                    <td>${c.dataCadastro || new Date().toLocaleDateString('pt-BR')}</td>
+                    <td style="font-weight:bold;">${c.nome}</td>
+                    <td><span style="background: rgba(255,69,0,0.2); color: #ff8c00; padding: 3px 8px; border-radius: 4px; font-size:0.75rem;">Painel Comercial</span></td>
+                    <td><span style="color: #00ff88;">✔ Processado</span></td>
+                </tr>
+            `);
+        });
+    }
+</script>
+</body>
+</html>

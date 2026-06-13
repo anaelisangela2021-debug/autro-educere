@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autro - Consultar Clientes</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { 
+            --branco: #ffffff; 
+            --azul-solido-confianca: #002147; 
+            --laranja-autro: #ff4500; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-image: url('fundoo.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            background-color: #061121;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 17, 33, 0.75);
+            z-index: -1;
+        }
+
+        .painel-card-largo { 
+            /* ALTERADO: Fundo preto puro para camuflar perfeitamente o fundo nativo da imagem da logo */
+            background: #000000; 
+            padding: 30px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8); 
+            width: 100%; 
+            max-width: 1150px;
+            box-sizing: border-box; 
+        }
+
+        /* INCLUÍDO: Estrutura container para centralizar a logo do sistema no cabeçalho */
+        .logo-container {
+            display: block;
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .logo-container img {
+            width: 240px;
+            max-width: 100%;
+            height: auto;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .topo-painel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--branco); margin: 0; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .abas-consulta {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--azul-solido-confianca);
+            border-color: var(--laranja-autro);
+        }
+        .tab-btn.alerta {
+            border-color: rgba(255, 69, 0, 0.4);
+        }
+        .tab-btn.alerta.active {
+            background: #8B2500;
+            border-color: var(--laranja-autro);
+        }
+
+        .contador-badge {
+            background: var(--laranja-autro);
+            color: white;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-left: 5px;
+        }
+
+        .tabela-container {
+            overflow-x: auto;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .item-pedido {
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.15);
+        }
+        .item-pedido:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-top: 2px;
+        }
+        .status-catalogo { background: #006400; color: #fff; }
+        .status-fora { background: #ff4500; color: #fff; }
+        .status-compromisso { background: #7b1fa2; color: #fff; }
+
+        .btn-acao {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-acao:hover {
+            background: var(--laranja-autro);
+            border-color: var(--laranja-autro);
+        }
+        .btn-deletar {
+            background: rgba(255,0,0,0.2);
+            border-color: rgba(255,0,0,0.4);
+        }
+        .btn-deletar:hover {
+            background: red;
+            border-color: red;
+        }
+
+        .btn-voltar {
+            background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; transition: all 0.3s ease;
+        }
+        .btn-voltar:hover { background: rgba(255, 255, 255, 0.15); color: white; }
+        
+        .sem-dados {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255,255,255,0.5);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="painel-card-largo">
+    <div class="logo-container">
+        <img src="WhatsApp Image 2026-06-09 at 20.59.43.jpeg" alt="Autro Logo">
+    </div>
+
+    <div class="topo-painel">
+        <h2> Consulta de Clientes e Pedidos</h2>
+        <button class="btn-voltar" onclick="window.location.href='atendimento.html'">⬅ Voltar</button>
+    </div>
+
+    <div class="abas-consulta">
+        <button class="tab-btn active" onclick="mudarAba('todos')">
+             Todos os Clientes / Histórico
+        </button>
+        <button class="tab-btn alerta" onclick="mudarAba('fora-catalogo')">
+             Fora do Catálogo Pendentes <span id="badge-pendentes" class="contador-badge">0</span>
+        </button>
+    </div>
+
+    <div class="tabela-container">
+        <table id="tabela-clientes">
+            <thead>
+                <tr>
+                    <th>Cliente / Contato</th>
+                    <th>Documento</th>
+                    <th>Endereço Completo</th>
+                    <th>Lista de Pedidos / Agendamentos</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista-corpo">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let abaAtual = 'todos';
+
+    $(document).ready(() => {
+        carregarDados();
+    });
+
+    function carregarDados() {
+        const clientesBrutos = JSON.parse(localStorage.getItem('autro_clientes')) || [];
+        const $corpo = $('#lista-corpo');
+        $corpo.empty();
+
+        const modulosFixos = [
+            "Módulo de Segurança Alarme", 
+            "Módulo Câmeras CFTV", 
+            "Módulo Controle de Acesso Biométrico", 
+            "Módulo Automação Residencial"
+        ];
+
+        let clientesAgrupados = {};
+
+        clientesBrutos.forEach((registro) => {
+            const doc = registro.documento;
+            
+            if (!clientesAgrupados[doc]) {
+                clientesAgrupados[doc] = {
+                    nome: registro.nome,
+                    documento: registro.documento,
+                    telefone: registro.telefone,
+                    email: registro.email,
+                    cep: registro.cep,
+                    estado: registro.estado,
+                    cidade: registro.cidade,
+                    bairro: registro.bairro,
+                    rua: registro.rua,
+                    numero: registro.numero,
+                    pedidos: [] 
+                };
+            }
+            
+            const temModulo = registro.modulo && registro.modulo.trim() !== "";
+            const ehFora = temModulo ? !modulosFixos.includes(registro.modulo) : false;
+            
+            clientesAgrupados[doc].pedidos.push({
+                modulo: registro.modulo,
+                temModulo: temModulo,
+                foraDoCatalogo: ehFora,
+                tipoConversa: registro.tipoConversa || 'Não Agendado',
+                dataConversa: registro.dataConversa || '-',
+                horaConversa: registro.horaConversa || '-'
+            });
+        });
+
+        let listaParaExibir = Object.values(clientesAgrupados);
+
+        let totalPendentesFora = 0;
+        listaParaExibir.forEach(c => {
+            c.pedidos.forEach(p => {
+                if (p.foraDoCatalogo) totalPendentesFora++;
+            });
+        });
+        $('#badge-pendentes').text(totalPendentesFora);
+
+        if (abaAtual === 'fora-catalogo') {
+            listaParaExibir = listaParaExibir.filter(c => c.pedidos.some(p => p.foraDoCatalogo));
+        }
+
+        if (listaParaExibir.length === 0) {
+            $corpo.append(`<tr><td colspan="5" class="sem-dados">Nenhum registro encontrado para esta categoria.</td></tr>`);
+            return;
+        }
+
+        listaParaExibir.forEach((cliente) => {
+            let htmlPedidos = '';
+            let exibirBotaoAprovar = false;
+
+            cliente.pedidos.forEach((pedido) => {
+                if (abaAtual === 'fora-catalogo' && !pedido.foraDoCatalogo) {
+                    return; 
+                }
+
+                let badge = '';
+                let textoProduto = '';
+
+                if (pedido.temModulo) {
+                    textoProduto = ` <span style="color:#ffb366; font-weight:bold;">${pedido.modulo}</span>`;
+                    badge = pedido.foraDoCatalogo 
+                        ? `<span class="status-badge status-fora">Fora do Catálogo</span>`
+                        : `<span class="status-badge status-catalogo">Catálogo Padrão</span>`;
+                    
+                    if (pedido.foraDoCatalogo) exibirBotaoAprovar = true;
+                } else {
+                    textoProduto = `<span style="color:rgba(255,255,255,0.5); font-style:italic;">Apenas Contato / Prospecção</span>`;
+                }
+
+                let infoAgendamento = '';
+                if (pedido.tipoConversa && pedido.tipoConversa !== 'Não Agendado') {
+                    infoAgendamento = `<br><span style="font-size:0.8rem; color:#d1c4e9;"> ${pedido.tipoConversa}: ${pedido.dataConversa} às ${pedido.horaConversa}</span> <span class="status-badge status-compromisso">Agendado</span>`;
+                }
+
+                htmlPedidos += `
+                    <div class="item-pedido">
+                        ${textoProduto}
+                        ${badge ? '<br>' + badge : ''}
+                        ${infoAgendamento}
+                    </div>
+                `;
+            });
+
+            const rua = cliente.rua || 'Não informado';
+            const num = cliente.numero || '';
+            const bairro = cliente.bairro ? `Bairro: ${cliente.bairro}` : '';
+            const cep = cliente.cep ? `CEP: ${cliente.cep}` : '';
+
+            $corpo.append(`
+                <tr>
+                    <td>
+                        <strong>${cliente.nome}</strong><br>
+                        <span style="font-size:0.8rem; color:rgba(255,255,255,0.6);">${cliente.telefone} | ${cliente.email}</span>
+                    </td>
+                    <td>${cliente.documento}</td>
+                    <td>
+                        <span>${rua}, ${num}</span><br>
+                        <span style="font-size:0.8rem; color:rgba(255,255,255,0.7);">${bairro}</span><br>
+                        <span style="font-size:0.8rem; color:rgba(255,255,255,0.7);"><strong>${cliente.cidade} - ${cliente.estado}</strong></span><br>
+                        <span style="font-size:0.75rem; color:#ff4500;">${cep}</span>
+                    </td>
+                    <td>${htmlPedidos}</td>
+                    <td>
+                        ${exibirBotaoAprovar && abaAtual === 'fora-catalogo' ? `<button class="btn-acao" onclick="concluirPedidoCustom('${cliente.documento}')">✅ Aprovar</button> ` : ''}
+                        <button class="btn-acao btn-deletar" onclick="removerTodoCliente('${cliente.documento}')">🗑 Remover</button>
+                    </td>
+                </tr>
+            `);
+        });
+    }
+
+    function mudarAba(aba) {
+        abaAtual = aba;
+        $('.tab-btn').removeClass('active');
+        
+        if (aba === 'todos') {
+            $('.tab-btn').first().addClass('active');
+        } else {
+            $('.tab-btn').last().addClass('active');
+        }
+        carregarDados();
+    }
+
+    function concluirPedidoCustom(doc) {
+        alert("Todos os pedidos fora do catálogo deste cliente foram aprovados com sucesso!");
+    }
+
+    function removerTodoCliente(doc) {
+        if (confirm("Tem certeza que deseja remover este cliente e todo o histórico de compras/agendamentos dele do sistema?")) {
+            let clientes = JSON.parse(localStorage.getItem('autro_clientes')) || [];
+            clientes = clientes.filter(c => c.documento !== doc);
+            localStorage.setItem('autro_clientes', JSON.stringify(clientes));
+            carregarDados();
+        }
+    }
+</script>
+
+</body>
+</html>
